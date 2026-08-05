@@ -5,6 +5,7 @@ const nextCtx = nextCanvas.getContext('2d');
 const ui = {
   score: document.querySelector('#score'), level: document.querySelector('#level'),
   lines: document.querySelector('#lines'), best: document.querySelector('#best'),
+  timer: document.querySelector('#timer'), timerCard: document.querySelector('#timer-card'),
   message: document.querySelector('#message'), title: document.querySelector('#message-title'),
   text: document.querySelector('#message-text'), icon: document.querySelector('#message-icon')
 };
@@ -17,8 +18,9 @@ const SHAPES = [
 ];
 const COLORS = ['#9ddde4','#f6d998','#c7afe8','#a9c8ee','#f3b99e','#afe0bd','#efadc4'];
 const LINE_POINTS = [0, 100, 300, 500, 800];
+const LEVEL_SECONDS = 60;
 
-let board, piece, nextPiece, score, lines, level, best, paused, gameOver;
+let board, piece, nextPiece, score, lines, level, levelTime, shownSecond, best, paused, gameOver;
 let lastTime = 0, dropCounter = 0, particles = [], shake = 0, soundOn = false;
 
 function createPiece() {
@@ -62,7 +64,6 @@ function clearLines(rows) {
   board = board.filter((_, y) => !rows.includes(y));
   while (board.length < ROWS) board.unshift(Array(COLS).fill(0));
   lines += rows.length;
-  level = Math.floor(lines / 10) + 1;
   score += LINE_POINTS[rows.length] * level;
   shake = rows.length * 3;
   tone(420 + rows.length * 90, .09);
@@ -205,6 +206,24 @@ function updateStats() {
   ui.best.textContent = best.toLocaleString('ru-RU');
 }
 
+function updateTimer() {
+  const seconds = Math.max(0, Math.ceil(levelTime));
+  if (seconds === shownSecond) return;
+  shownSecond = seconds;
+  ui.timer.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  ui.timerCard.classList.toggle('urgent', seconds <= 10);
+}
+
+function advanceLevel() {
+  level++;
+  levelTime = LEVEL_SECONDS;
+  shownSecond = -1;
+  score += 250 * level;
+  tone(620, .14);
+  updateStats();
+  updateTimer();
+}
+
 function togglePause() {
   if (gameOver) return;
   paused = !paused;
@@ -228,11 +247,11 @@ function endGame() {
 
 function start() {
   board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-  score = 0; lines = 0; level = 1; paused = false; gameOver = false;
+  score = 0; lines = 0; level = 1; levelTime = LEVEL_SECONDS; shownSecond = -1; paused = false; gameOver = false;
   particles = []; nextPiece = createPiece();
   best = Number(localStorage.getItem('gentle-tetris-best')) || 0;
   showMessage(false, '', '', '');
-  spawn(); updateStats();
+  spawn(); updateStats(); updateTimer();
   lastTime = performance.now(); dropCounter = 0;
 }
 
@@ -253,6 +272,9 @@ function loop(time = 0) {
   lastTime = time;
   if (!paused && !gameOver) {
     dropCounter += delta;
+    levelTime -= delta / 1000;
+    if (levelTime <= 0) advanceLevel();
+    updateTimer();
     if (dropCounter > Math.max(90, 760 - (level - 1) * 65)) softDrop();
   }
   draw();
