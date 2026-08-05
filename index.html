@@ -3,16 +3,77 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Тетрис</title>
+  <meta name="theme-color" content="#f8f4ff">
+  <title>Нежный Тетрис</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>Тетрис</h1>
-    <p>Счёт: <span id="score">0</span></p>
-    <canvas id="game" width="300" height="600"></canvas>
-    <p class="help">← → — движение, ↑ — поворот, ↓ — ускорение</p>
-    <button id="restart">Новая игра</button>
+  <div class="orb orb-one"></div>
+  <div class="orb orb-two"></div>
+
+  <main class="app">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">твоя минутка отдыха</p>
+        <h1>Нежный <span>Тетрис</span></h1>
+      </div>
+      <button class="sound-button" id="sound" type="button" aria-label="Включить или выключить звук">♪</button>
+    </header>
+
+    <section class="game-layout">
+      <aside class="panel stats" aria-label="Статистика игры">
+        <div class="stat featured">
+          <span>Очки</span>
+          <strong id="score">0</strong>
+        </div>
+        <div class="stat">
+          <span>Уровень</span>
+          <strong id="level">1</strong>
+        </div>
+        <div class="stat">
+          <span>Линии</span>
+          <strong id="lines">0</strong>
+        </div>
+        <div class="stat record">
+          <span>Лучший результат</span>
+          <strong id="best">0</strong>
+        </div>
+      </aside>
+
+      <div class="board-wrap">
+        <canvas id="game" width="300" height="600" aria-label="Игровое поле Тетриса"></canvas>
+        <div class="message" id="message" hidden>
+          <span id="message-icon">♡</span>
+          <h2 id="message-title">Пауза</h2>
+          <p id="message-text">Нажми P, чтобы продолжить</p>
+        </div>
+      </div>
+
+      <aside class="panel side-panel">
+        <div class="next-box">
+          <span>Следующая</span>
+          <canvas id="next" width="120" height="100"></canvas>
+        </div>
+        <div class="keys">
+          <p><kbd>←</kbd><kbd>→</kbd> двигать</p>
+          <p><kbd>↑</kbd> повернуть</p>
+          <p><kbd>↓</kbd> ускорить</p>
+          <p><kbd>Space</kbd> сбросить</p>
+          <p><kbd>P</kbd> пауза</p>
+        </div>
+        <button class="restart" id="restart" type="button">Новая игра</button>
+      </aside>
+    </section>
+
+    <div class="mobile-controls" aria-label="Управление игрой">
+      <button data-action="left" aria-label="Влево">←</button>
+      <button data-action="rotate" aria-label="Повернуть">↻</button>
+      <button data-action="right" aria-label="Вправо">→</button>
+      <button data-action="drop" aria-label="Сбросить вниз">↓</button>
+    </div>
   </main>
   <script src="game.js"></script>
 </body>
